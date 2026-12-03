@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 
 from app.routers import auth, users, tasks, admin
-
+from app.database import Base, engine
+from app import models
 app = FastAPI(
     title="TaskFlow API",
     description="Task management API with JWT authentication and RBAC",
@@ -12,7 +13,9 @@ app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(tasks.router)
 app.include_router(admin.router)
-
+@app.on_event("startup")
+def create_tables():
+    Base.metadata.create_all(bind=engine)
 
 @app.get("/")
 def root():
